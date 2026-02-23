@@ -1,0 +1,54 @@
+STEP1: Create image
+		docker build -t my_vault .
+
+STEP2: Run vault
+		docker run -it -d -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_API_ADDR=http://127.0.0.1:8200 --cap-add IPC_LOCK -p 8200:8200 --name my_vault my_vault server -config=/vault/config/vault-config.json
+
+STEP3: Loing to vault container
+		docker exec -it -u 0 my_vault /bin/sh
+
+STEP4:❯❯	Get vault status, initially vault is at sealed status(Sealed true)
+				vault status
+
+		❯❯	Initialize vault cluster, it will generates 5 master key shares and root token which can use to authenticate http client
+				vault operator init
+
+		❯❯	Unseal vault server, we need to give 3 master key shares to unseal the vault, Run below 3 times
+				vault operator unseal
+
+		❯❯	Login to vault with root token
+			vault login
+
+
+Create a new token with policy
+	In Gui add a policy with <policy_name>
+	path "<kv-path>/*" {
+	  capabilities = ["read","list"]
+	}
+	path "auth/token/renew-self" {
+	  capabilities = ["update"]
+	}
+
+	Create a secret token with above policy 
+		vault token create -policy=<policy_name>
+
+STEP5:	❯❯	Create secret
+			CLI: vault kv put <main_path>/<sub_path> key=value
+			GUI: access http://<ip>:8200
+
+	   	❯❯	Describe secret
+	   		vault kv get <main_path>/<sub_path>
+
+		❯❯	Delete Secret
+			vault kv delete <main_path>/<sub_path>
+
+
+STEP6: To access vault from outside the server
+		API_CALL: curl -H "X-Vault-Token: <token>" -H "Content-Type: application/json" -X GET https://vault.itdefined.org/v1/<main_path>/<sub_path>
+
+			You will get all key/value pairs
+
+
+
+
+

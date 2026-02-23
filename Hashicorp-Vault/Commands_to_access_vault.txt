@@ -1,0 +1,29 @@
+--------------------------------------------------------------------------------------------------------------------------------
+	Login to vault using cli 
+		BEST_WAY: Set below environment variables 
+			export VAULT_ADDR="https://vault.itdefined.org/"; vault login -no-print "<vault_token>"
+		DIRECT_WAY: vault login -address="https://vault.itdefined.org/" "<token>"
+			vault token lookup
+	Get value of a key/field
+		vault kv get -field=<key_name> <kv>/<kv_path>
+--------------------------------------------------------------------------------------------------------------------------------
+	Create a new token for policy
+		vault token create -policy=<policy>
+--------------------------------------------------------------------------------------------------------------------------------
+	Set below environment variables 
+		export VAULT_ADDR="https://vault.itdefined.org/"; export VAULT_TOKEN="<your-token>"
+--------------------------------------------------------------------------------------------------------------------------------
+	List all token_accessor related to a policy
+		POLICY_NAME="<policy>"; vault list -format=json auth/token/accessors | jq -r '.[]' | xargs -I{} vault token lookup -format=json -accessor {} | jq -r "select(.data.policies[] | contains(\"$POLICY_NAME\")) | .data.accessor" 
+--------------------------------------------------------------------------------------------------------------------------------
+	Delete all token_accessor related to a policy (tokens basically) 
+		POLICY_NAME="<policy>"; vault list -format=json auth/token/accessors | jq -r '.[]' | xargs -I{} vault token lookup -format=json -accessor {} | jq -r "select(.data.policies[] | contains(\"$POLICY_NAME\")) | .data.accessor" | xargs -I{} vault token revoke -accessor {}
+--------------------------------------------------------------------------------------------------------------------------------
+	
+
+Create new root and revoke old 
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+docker rm -f JobAssyst_FE; docker build --platform linux/amd64 -t jobassyst . && docker run -it -d --platform linux/amd64 -p 9000:8020 --env-file .env --name JobAssyst_FE jobassyst
+
